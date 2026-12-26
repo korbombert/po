@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- EDIT: title and description, used by search engines and link previews -->
+  <title>Your Name</title>
+  <meta name="description" content="Your Name: who I am, and a window to leave a note on.">
+  <meta property="og:title" content="Your Name">
+  <meta property="og:description" content="Who I am, and a window to leave a note on.">
+  <meta property="og:type" content="website">
+
+  <meta name="theme-color" content="#1c1826">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c5 8 9 12 9 18a9 9 0 0 1-18 0C7 14 11 10 16 2z' fill='%238f7fc0'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/big-shoulders-900.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/spectral-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scenery.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="page-rain" id="page-rain" aria-hidden="true"></canvas>
+
+  <header class="hero" id="top">
+    <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+    <div class="bar">
+      <nav aria-label="Sections">
+        <a href="#notes">Notes</a>
+        <a href="#visitors">Visitors</a>
+      </nav>
+      <button class="text-button" type="button" id="rain-toggle">Stop the rain</button>
+    </div>
+    <!-- EDIT: your name. It's drawn as the skyline, one building per letter, in any length. -->
+    <h1 class="name" id="name">Your Name</h1>
+  </header>
+
+  <main id="main">
+    <div class="street">
+      <div>
+        <!-- EDIT: your bio and links -->
+        <p class="bio">A short bio goes here. Say what you make, what you're into and what you'd like people to get in touch about.</p>
+        <ul class="links">
+          <li><a href="https://github.com/your-username" rel="me noopener">GitHub</a></li>
+          <li><a href="https://youtube.com/@your-channel" rel="me noopener">YouTube</a></li>
+          <li><a href="mailto:you@example.com">Email</a></li>
+        </ul>
+      </div>
+
+      <!-- Discord status, filled in by app.js. It also switches the lights in the skyline.
+           See the reminder in app.js about joining the Lanyard server. -->
+      <section class="discord" id="discord" aria-label="Discord status" data-status="loading">
+        <div class="avatar"><img id="discord-avatar" alt="" width="72" height="72" hidden></div>
+        <div class="discord-body">
+          <p class="discord-who"><strong id="discord-name">Discord</strong> <span id="discord-handle" hidden></span></p>
+          <p class="discord-status"><span class="status-dot" aria-hidden="true"></span><span><span id="discord-status">Checking status</span><span id="discord-lights"></span></span></p>
+          <p id="discord-custom" hidden></p>
+          <div id="discord-activities"></div>
+          <p class="quiet" id="discord-note" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="notes" id="notes" aria-labelledby="notes-title">
+      <div class="section-head">
+        <h2 id="notes-title">Leave a note</h2>
+        <p class="quiet">Write on the paper, drag it where you want it, then pin it. Everyone who comes by will see it on the glass.</p>
+      </div>
+      <form id="note-form" novalidate>
+        <div class="window">
+          <canvas class="glass" id="glass" aria-hidden="true"></canvas>
+          <div class="board" id="board">
+            <div class="note draft" id="draft" data-color="purple">
+              <button class="grip" id="grip" type="button" aria-label="Move your note. Drag it, or use the arrow keys."></button>
+              <label class="sr-only" for="note-message">Message</label>
+              <textarea id="note-message" name="message" rows="2" maxlength="160" required placeholder="Write here, then drag me anywhere" aria-describedby="note-count"></textarea>
+              <label class="sr-only" for="note-author">Your name</label>
+              <input id="note-author" name="author" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name">
+            </div>
+          </div>
+        </div>
+        <div class="sill">
+          <fieldset class="papers" id="papers">
+            <legend class="sr-only">Paper color</legend>
+            <label><input type="radio" name="color" value="purple" checked><span class="sr-only">Purple</span></label>
+            <label><input type="radio" name="color" value="yellow"><span class="sr-only">Yellow</span></label>
+            <label><input type="radio" name="color" value="red"><span class="sr-only">Red</span></label>
+            <label><input type="radio" name="color" value="blue"><span class="sr-only">Blue</span></label>
+            <label><input type="radio" name="color" value="green"><span class="sr-only">Green</span></label>
+            <label><input type="radio" name="color" value="pink"><span class="sr-only">Pink</span></label>
+          </fieldset>
+          <span class="quiet" id="note-count">160 characters left</span>
+          <p class="wall-status" id="wall-status" role="status"></p>
+          <button class="button" type="submit" id="note-submit">Pin note</button>
+        </div>
+        <!-- Hidden trap for spam bots. Leave it empty. -->
+        <div class="trap" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+      </form>
+    </section>
+
+    <section class="visitors" id="visitors" aria-labelledby="visitors-title">
+      <div class="visitors-side">
+        <h2 id="visitors-title">Visitors</h2>
+        <p class="total"><strong id="visit-total">–</strong> <span id="visit-label">visits in the last 24 hours</span></p>
+        <p class="you" id="you" hidden>You are visiting from: <span class="flag" id="you-flag" aria-hidden="true"></span> <strong id="you-name"></strong></p>
+        <div class="filters" id="range" role="group" aria-label="Time range" hidden>
+          <button class="filter" type="button" data-range="24h" aria-pressed="true">Last 24 hours</button>
+          <button class="filter" type="button" data-range="all" aria-pressed="false">All time</button>
+        </div>
+        <ol class="countries" id="countries" aria-label="Visits by country. Choose one to turn the globe to it."></ol>
+        <p class="quiet" id="countries-empty">Loading visits</p>
+        <p class="quiet small">Only a country and a time are saved for each visit. No IP addresses.</p>
+      </div>
+      <div class="globe-stage">
+        <canvas class="globe" id="globe" role="img" aria-label="Globe with a light in each country that people visited from. The same numbers are in the list."></canvas>
+        <p class="globe-label" id="globe-label" aria-hidden="true" hidden></p>
+        <p class="globe-you" id="globe-you" aria-hidden="true" hidden>You</p>
+      </div>
+      <div class="history" id="history" hidden>
+        <h3 id="history-title">Visits per day</h3>
+        <p class="quiet" id="history-peak"></p>
+        <div class="plot" id="plot">
+          <ol class="columns" id="columns" aria-labelledby="history-title"></ol>
+          <div class="columns-axis" aria-hidden="true"><span id="axis-start"></span><span id="axis-end"></span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <!-- EDIT: your name -->
+    <p>Your Name</p>
+    <button class="text-button" type="button" id="owner-button">Owner sign-in</button>
+  </footer>
+
+  <!-- Owner sign-in: unlocks all-time stats and deleting notes -->
+  <dialog class="owner" id="owner-dialog" aria-labelledby="owner-title">
+    <form id="owner-form" method="dialog">
+      <h2 id="owner-title">Owner sign-in</h2>
+      <p class="quiet">Unlocks all-time stats and lets you delete notes.</p>
+      <div class="field">
+        <label for="owner-key">Owner key</label>
+        <input id="owner-key" type="password" autocomplete="current-password" required>
+      </div>
+      <label class="check"><input type="checkbox" id="owner-remember"> Stay signed in on this device</label>
+      <p class="owner-error" id="owner-error" role="alert"></p>
+      <div class="owner-actions">
+        <button class="button" type="submit">Sign in</button>
+        <button class="text-button" type="button" id="owner-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">Turn on JavaScript to see notes, visitors and live status.</p></noscript>
+</body>
+</html>
