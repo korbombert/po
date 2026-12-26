@@ -1,0 +1,24 @@
+{
+  // Settings for Cloudflare. The only line you need to change is database_id.
+  "name": "portfolio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portfolio-db",
+      // EDIT: from the Cloudflare dashboard, D1 SQL database > portfolio-db > Database ID
+      "database_id": "PASTE-YOUR-DATABASE-ID-HERE"
+    }
+  ],
+
+  // Everything in public/ is the website. Only /api/ addresses run code.
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Keeps settings added in the dashboard when a new version goes live
+  "keep_vars": true
+}
